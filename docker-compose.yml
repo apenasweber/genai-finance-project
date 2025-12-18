@@ -1,0 +1,39 @@
+services:
+  mongo:
+    image: mongo
+    container_name: local_mongo
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  api:
+    build: .
+    container_name: capstone_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017/
+      - OPENAI_API_KEY=$OPENAI_API_KEY
+    depends_on:
+      - mongo
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+
+  frontend:
+    build: ./frontend
+    container_name: capstone_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
+    driver: local
